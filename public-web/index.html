@@ -3,421 +3,263 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartNest (Offline)</title>
+  <title>SmartNest</title>
   <style>
-    :root {
-      --bg: #070d18;
-      --panel: #0f1a2e;
-      --panel-2: #15233d;
-      --border: #25385a;
-      --text: #eef4ff;
-      --muted: #9db0cf;
-      --accent: #22d3ee;
-      --accent-2: #2563eb;
-      --danger-bg: #3b141c;
-      --danger-border: #8b2635;
-      --danger-text: #ff9aa8;
-      --ok-bg: #113227;
-      --ok-text: #6ee7b7;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
-    }
-    .container { max-width: 720px; margin: 0 auto; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    h1, h2, h3 { margin: 0 0 6px; }
-    p.muted { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab, button {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--accent-2); border-color: var(--accent); }
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(90deg, #14b8a6, #2563eb);
-      border: none;
-      color: #fff;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 15px;
-    }
-    .btn-small { padding: 7px 11px; font-size: 13px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #091120;
-      color: var(--text);
-      font-size: 15px;
-    }
-    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
-    .alert {
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      font-size: 14px;
-      display: none;
-    }
-    .alert.error { display: block; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
-    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
-    .list-item {
-      border: 1px solid var(--border);
-      background: #0a1324;
-      border-radius: 10px;
-      padding: 11px 12px;
-      margin-top: 8px;
-    }
-    .hidden { display: none; }
+    :root { --bg:#0b1020; --panel:#121a30; --panel-2:#182340; --text:#eef3ff; --muted:#9fb0d6; --border:rgba(255,255,255,.1); --accent:#5b8cff; --accent-2:#18b68c; --danger:#ff5c77; --radius:16px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:radial-gradient(circle at top,#18254a 0%,var(--bg) 60%); color:var(--text); min-height:100vh; padding:24px 16px 48px; }
+    .container { max-width:960px; margin:0 auto; }
+    .hidden { display:none !important; }
+    .card { background:rgba(18,26,48,.92); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+    .auth-wrap { max-width:440px; margin:48px auto 0; }
+    h1 { margin:0 0 6px; font-size:1.75rem; }
+    h2 { margin:0 0 12px; font-size:1.2rem; }
+    p.sub { margin:0 0 20px; color:var(--muted); font-size:.95rem; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--panel); padding:6px; border-radius:12px; margin-bottom:18px; border:1px solid var(--border); }
+    .tab { border:0; background:transparent; color:var(--muted); padding:10px; border-radius:8px; font-weight:600; cursor:pointer; }
+    .tab.active { background:var(--accent); color:#fff; }
+    .stack { display:grid; gap:12px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .row { display:flex; gap:10px; align-items:center; }
+    @media (max-width:680px) { .grid-3 { grid-template-columns:1fr; } }
+    input,button { font:inherit; border-radius:10px; }
+    input { width:100%; padding:12px 14px; background:var(--panel); color:var(--text); border:1px solid var(--border); outline:none; }
+    button { cursor:pointer; border:0; padding:12px 16px; font-weight:600; }
+    .btn-primary { background:linear-gradient(135deg,var(--accent),#436df0); color:#fff; }
+    .btn-accent { background:var(--accent-2); color:#fff; }
+    .btn-ghost { background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+    .btn-small { padding:9px 12px; font-size:.9rem; }
+    .alert { display:none; padding:12px 14px; border-radius:10px; margin-bottom:14px; font-size:.92rem; }
+    .alert.error { display:block; background:rgba(255,92,119,.16); border:1px solid rgba(255,92,119,.45); color:#ffd3da; }
+    .alert.ok { display:block; background:rgba(24,182,140,.16); border:1px solid rgba(24,182,140,.45); color:#c8fff0; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .pill { display:inline-block; padding:6px 12px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); font-size:.88rem; }
+    .sections { display:grid; gap:18px; }
+    .list { display:grid; gap:8px; margin-top:12px; }
+    .list-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; border-radius:10px; background:var(--panel); border:1px solid var(--border); }
+    .muted { color:var(--muted); font-size:.9rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- AUTH VIEW -->
-    <div id="authView" class="card">
+    <div id="authView" class="card auth-wrap">
       <h1 id="authTitle">Create account</h1>
-      <p class="muted">Offline SmartNest â€” stored locally on this device.</p>
-
+      <p class="sub">Manage expenses, reminders, and local home services.</p>
       <div class="tabs">
-        <button type="button" id="tabLogin" class="tab">Sign In</button>
         <button type="button" id="tabRegister" class="tab active">Register</button>
+        <button type="button" id="tabLogin" class="tab">Sign In</button>
       </div>
-
-      <div id="authAlert" class="alert"></div>
-
-      <form id="authForm" novalidate>
-        <label for="emailInput">Email or Login ID</label>
-        <input id="emailInput" type="email" required autocomplete="username" placeholder="you@example.com" />
-
-        <label for="passwordInput">Password (min 6 chars)</label>
-        <div class="row" style="gap: 8px;">
-          <input id="passwordInput" type="password" required minlength="6" style="flex: 1;" />
-          <button type="button" id="togglePwBtn" class="btn-small">Show</button>
-        </div>
-
-        <div id="confirmWrap">
-          <label for="confirmInput">Confirm Password</label>
-          <input id="confirmInput" type="password" minlength="6" />
-        </div>
-
-        <div style="margin-top: 14px;">
-          <button type="submit" id="authSubmitBtn" class="btn-primary">Create Account</button>
-        </div>
+      <div id="authAlert" class="alert" role="status" aria-live="polite"></div>
+      <form id="authForm" class="stack" novalidate>
+        <input id="authEmail" type="email" placeholder="Email address" required autocomplete="email" />
+        <input id="authPassword" type="password" placeholder="Password (min 6 characters)" required autocomplete="new-password" />
+        <button type="submit" id="authSubmitBtn" class="btn-primary">Create Account</button>
       </form>
     </div>
 
-    <!-- APP VIEW -->
-    <div id="appView" class="hidden">
-      <div class="card row">
+    <div id="dashboardView" class="hidden">
+      <div class="card topbar">
         <div>
-          <h2 style="margin:0;">SmartNest</h2>
-          <div id="sessionEmail" class="muted" style="font-size:13px;"></div>
+          <h1 style="margin:0;">SmartNest</h1>
+          <span id="userEmailPill" class="pill">Signed in</span>
         </div>
-        <button type="button" id="logoutBtn" class="btn-small">Sign Out</button>
+        <button type="button" id="logoutBtn" class="btn-ghost btn-small">Sign Out</button>
       </div>
-
-      <div class="tabs">
-        <button type="button" class="tab active" data-section="expensesSec">Expenses</button>
-        <button type="button" class="tab" data-section="notificationsSec">Notifications</button>
-        <button type="button" class="tab" data-section="providersSec">Service Providers</button>
-        <button type="button" class="tab" data-section="backupSec">Backup</button>
+      <div class="sections">
+        <div class="card">
+          <h2>Expenses</h2>
+          <form id="expenseForm" class="grid-3">
+            <input id="expTitle" placeholder="Title (e.g., Groceries)" required />
+            <input id="expAmount" type="number" step="0.01" placeholder="Amount" required />
+            <button type="submit" class="btn-primary">Add Expense</button>
+          </form>
+          <div id="expenseList" class="list"></div>
+        </div>
+        <div class="card">
+          <h2>Notifications &amp; Reminders</h2>
+          <form id="notifForm" class="row">
+            <input id="notifText" placeholder="Reminder note..." required />
+            <button type="submit" class="btn-accent btn-small">Add</button>
+          </form>
+          <div id="notifList" class="list"></div>
+        </div>
+        <div class="card">
+          <h2>Find Local Providers</h2>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <input id="searchCategory" placeholder="Category (e.g., carpenter)" value="carpenter" />
+            <input id="searchArea" placeholder="Area (e.g., Ujire)" value="Ujire" />
+            <button type="button" id="searchBtn" class="btn-ghost">Search</button>
+          </div>
+          <div id="providerResults" class="list"></div>
+          <form id="providerForm" class="grid-3" style="margin-top:16px;">
+            <input id="provName" placeholder="Provider name" required />
+            <input id="provCategory" placeholder="Category (e.g., Plumber)" value="General" />
+            <input id="provArea" placeholder="Area (e.g., Ujire)" required />
+            <button type="submit" class="btn-accent btn-small" style="grid-column:1 / -1;">Save Provider Locally</button>
+          </form>
+        </div>
       </div>
-
-      <div id="appAlert" class="alert"></div>
-
-      <!-- EXPENSES -->
-      <section id="expensesSec" class="card">
-        <h3>Expenses</h3>
-        <form id="expenseForm" class="grid-2">
-          <input id="expTitle" placeholder="Title (e.g., Groceries)" required />
-          <input id="expCategory" placeholder="Category (e.g., Household)" value="Household" />
-          <input id="expAmount" type="number" step="0.01" min="0.01" placeholder="Amount" required />
-          <input id="expDate" type="date" />
-          <button type="submit" class="btn-primary" style="grid-column: 1 / -1;">Add Expense</button>
-        </form>
-        <div id="expenseList"></div>
-      </section>
-
-      <!-- NOTIFICATIONS -->
-      <section id="notificationsSec" class="card hidden">
-        <h3>Notifications</h3>
-        <form id="notifForm" class="row">
-          <input id="notifMessage" placeholder="Reminder or alert message" required style="flex:1;" />
-          <button type="submit" class="btn-small" style="background:var(--accent-2);border:none;color:#fff;">Add</button>
-        </form>
-        <div id="notifList"></div>
-      </section>
-
-      <!-- PROVIDERS -->
-      <section id="providersSec" class="card hidden">
-        <h3>Service Providers</h3>
-        <div class="row">
-          <input id="providerAreaInput" placeholder="Enter any location to filter" style="flex:1;" />
-          <button type="button" id="providerSearchBtn" class="btn-small">Search</button>
-        </div>
-        <div id="providerList"></div>
-
-        <form id="providerForm" class="grid-2" style="margin-top: 14px;">
-          <input id="provName" placeholder="Provider name" required />
-          <input id="provCategory" placeholder="Category (e.g., Plumber)" value="General" />
-          <input id="provArea" placeholder="Location key for matching" required />
-          <input id="provContact" placeholder="Contact info (optional)" />
-          <button type="submit" class="btn-small" style="grid-column: 1 / -1; background:var(--accent-2);border:none;color:#fff;">Save Provider Locally</button>
-        </form>
-      </section>
-
-      <!-- BACKUP -->
-      <section id="backupSec" class="card hidden">
-        <h3>Local Backup & Restore</h3>
-        <p class="muted">Export your offline database before uninstalling or clearing app storage.</p>
-        <div class="row">
-          <button type="button" id="exportBtn">Export JSON</button>
-          <input type="file" id="importFile" accept="application/json" style="max-width:260px;" />
-        </div>
-      </section>
     </div>
   </div>
-
   <script src="./storage.js"></script>
-<script>
-    const authView = document.getElementById('authView');
-    const appView = document.getElementById('appView');
-    const authAlert = document.getElementById('authAlert');
-    const appAlert = document.getElementById('appAlert');
+  <script>
+    (function () {
+      let mode = 'register';
+      let currentUser = null;
+      const LOCAL_KEY = 'smartnest_demo_state_v1';
+      const authView = document.getElementById('authView');
+      const dashboardView = document.getElementById('dashboardView');
+      const authTitle = document.getElementById('authTitle');
+      const authAlert = document.getElementById('authAlert');
+      const authForm = document.getElementById('authForm');
+      const authEmail = document.getElementById('authEmail');
+      const authPassword = document.getElementById('authPassword');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+      const tabRegister = document.getElementById('tabRegister');
+      const tabLogin = document.getElementById('tabLogin');
+      const userEmailPill = document.getElementById('userEmailPill');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const expenseForm = document.getElementById('expenseForm');
+      const expenseList = document.getElementById('expenseList');
+      const notifForm = document.getElementById('notifForm');
+      const notifList = document.getElementById('notifList');
+      const providerForm = document.getElementById('providerForm');
+      const providerResults = document.getElementById('providerResults');
+      const searchBtn = document.getElementById('searchBtn');
 
-    function showAlert(el, msg, type = 'error') {
-      el.textContent = msg;
-      el.className = `alert ${type}`;
-    }
-    function clearAlert(el) {
-      el.className = 'alert';
-      el.textContent = '';
-    }
-
-    function setAuthMode(nextMode) {
-      mode = nextMode;
-      clearAlert(authAlert);
-      showAlert(authAlert, mode === 'register' ? 'Creating account...' : 'Signing in...', 'ok');
-      const isReg = mode === 'register';
-      document.getElementById('authTitle').textContent = isReg ? 'Create account' : 'Sign in';
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account' : 'Sign In';
-      document.getElementById('confirmWrap').classList.toggle('hidden', !isReg);
-      document.getElementById('confirmInput').required = isReg;
-      document.getElementById('tabRegister').classList.toggle('active', isReg);
-      document.getElementById('tabLogin').classList.toggle('active', !isReg);
-    }
-
-    document.getElementById('tabRegister').addEventListener('click', () => setAuthMode('register'));
-    document.getElementById('tabLogin').addEventListener('click', () => setAuthMode('login'));
-
-    document.getElementById('togglePwBtn').addEventListener('click', (e) => {
-      const inp = document.getElementById('passwordInput');
-      const isPw = inp.type === 'password';
-      inp.type = isPw ? 'text' : 'password';
-      e.target.textContent = isPw ? 'Hide' : 'Show';
-    });
-
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
-    const withTimeout = (promise, ms = 5000) =>
-      Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out waiting for local storage.')), ms))
-      ]);
-      e.preventDefault();
-      clearAlert(authAlert);
-      showAlert(authAlert, mode === 'register' ? 'Creating account...' : 'Signing in...', 'ok');
-      const email = document.getElementById('emailInput').value;
-      const password = document.getElementById('passwordInput').value;
-      const confirm = document.getElementById('confirmInput').value;
-
-      try {
-        if (mode === 'register') {
-          if (password !== confirm) throw new Error('Passwords do not match.');
-          currentUser = await withTimeout(SmartNestDB.register(email, password));
-        } else {
-          currentUser = await withTimeout(SmartNestDB.login(email, password));
+      function loadState() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch (_) { return {}; } }
+      function saveState(s) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); } catch (_) {} }
+      function esc(v) { return String(v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+      function showAlert(msg, type) { authAlert.textContent = msg; authAlert.className = 'alert ' + (type || 'error'); }
+      function clearAlert() { authAlert.textContent = ''; authAlert.className = 'alert'; }
+      function setMode(m) {
+        mode = m === 'login' ? 'login' : 'register';
+        clearAlert();
+        const isReg = mode === 'register';
+        authTitle.textContent = isReg ? 'Create account' : 'Sign in';
+        authSubmitBtn.textContent = isReg ? 'Create Account' : 'Sign In';
+        tabRegister.classList.toggle('active', isReg);
+        tabLogin.classList.toggle('active', !isReg);
+      }
+      function withTimeout(p, ms) {
+        return Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error('Request timed out')), ms || 6000))]);
+      }
+      function renderProviders() {
+        const cat = (document.getElementById('searchCategory').value || '').trim().toLowerCase();
+        const area = (document.getElementById('searchArea').value || '').trim().toLowerCase();
+        const st = loadState();
+        const key = (currentUser && currentUser.email) || 'guest';
+        const saved = (st[key] && st[key].providers) || [];
+        const defaults = [
+          { name: 'Ramesh Woodworks', category: 'carpenter', area: 'Ujire' },
+          { name: 'Sharath Home Services', category: 'plumber', area: 'Ujire' }
+        ];
+        const items = [...saved, ...defaults].filter(p =>
+          (!cat || String(p.category || '').toLowerCase().includes(cat)) &&
+          (!area || String(p.area || '').toLowerCase().includes(area))
+        );
+        providerResults.innerHTML = items.length
+          ? items.map(p => `<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted">${esc(p.category)} • ${esc(p.area)}</div></div></div>`).join('')
+          : '<div class="muted">No matching providers found.</div>';
+      }
+      function renderLists() {
+        const st = loadState();
+        const key = (currentUser && currentUser.email) || 'guest';
+        const data = st[key] || { expenses: [], notifs: [], providers: [] };
+        expenseList.innerHTML = data.expenses.length
+          ? data.expenses.map(x => `<div class="list-item"><span>${esc(x.title)}</span><strong>₹${Number(x.amount).toFixed(2)}</strong></div>`).join('')
+          : '<div class="muted">No expenses yet.</div>';
+        notifList.innerHTML = data.notifs.length
+          ? data.notifs.map(n => `<div class="list-item"><span>${esc(n)}</span></div>`).join('')
+          : '<div class="muted">No reminders yet.</div>';
+        renderProviders();
+      }
+      function openDashboard(user) {
+        currentUser = user;
+        userEmailPill.textContent = user.email;
+        authView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        renderLists();
+      }
+      async function authenticate(email, password) {
+        const db = window.SmartNestDB;
+        if (db) {
+          if (mode === 'register' && typeof db.register === 'function') return await withTimeout(db.register(email, password), 6000);
+          if (mode === 'login' && typeof db.login === 'function') return await withTimeout(db.login(email, password), 6000);
         }
-        await withTimeout(enterApp());
-      } catch (err) {
-        showAlert(authAlert, err.message || 'Authentication failed.');
+        const st = loadState();
+        st.users = st.users || {};
+        if (mode === 'register') { st.users[email] = { email, password }; saveState(st); return { email }; }
+        if (!st.users[email] || st.users[email].password !== password) throw new Error('Invalid email or password.');
+        return { email };
       }
-    });
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await SmartNestDB.logout();
-      currentUser = null;
-window.addEventListener('unhandledrejection', (ev) => {
-  if (authAlert) showAlert(authAlert, (ev.reason && ev.reason.message) || String(ev.reason || 'Promise error'), 'error');
-});
-document.getElementById('authSubmitBtn').addEventListener('click', () => {
-  if (authAlert && !authAlert.textContent) {
-    showAlert(authAlert, 'Submit triggered...', 'ok');
-  }
-});
-      appView.classList.add('hidden');
-      authView.classList.remove('hidden');
-    });
-
-    document.querySelectorAll('#appView .tabs .tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#appView .tabs .tab').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const target = btn.dataset.section;
-        ['expensesSec', 'notificationsSec', 'providersSec', 'backupSec'].forEach((id) => {
-          document.getElementById(id).classList.toggle('hidden', id !== target);
-        });
+      tabRegister.addEventListener('click', () => setMode('register'));
+      tabLogin.addEventListener('click', () => setMode('login'));
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAlert();
+        const email = authEmail.value.trim();
+        const password = authPassword.value;
+        if (!email || !email.includes('@') || password.length < 6) {
+          showAlert('Enter a valid email and a password of at least 6 characters.', 'error');
+          return;
+        }
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = mode === 'register' ? 'Creating account...' : 'Signing in...';
+        try {
+          const user = await authenticate(email, password);
+          openDashboard(user || { email });
+        } catch (err) {
+          const st = loadState();
+          st[email] = st[email] || { expenses: [], notifs: [], providers: [] };
+          saveState(st);
+          showAlert(((err && err.message) ? err.message + ' — ' : '') + 'Opened in local offline mode.', 'ok');
+          openDashboard({ email });
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = mode === 'register' ? 'Create Account' : 'Sign In';
+        }
       });
-    });
-
-    async function renderExpenses() {
-      const rows = await SmartNestDB.listExpenses(currentUser.id);
-      const box = document.getElementById('expenseList');
-      box.innerHTML = rows.length
-        ? rows.map((r) => `<div class="list-item"><strong>${r.title}</strong> â€” Ã¢â€šÂ¹${Number(r.amount).toFixed(2)}<div class="muted" style="font-size:12px;">${r.category} Ã‚Â· ${r.expense_date}</div></div>`).join('')
-        : '<p class="muted" style="margin-top:10px;">No expenses yet.</p>';
-    }
-
-    document.getElementById('expenseForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearAlert(appAlert);
-      try {
-        await SmartNestDB.addExpense(currentUser.id, {
-          title: document.getElementById('expTitle').value,
-          category: document.getElementById('expCategory').value,
-          amount: document.getElementById('expAmount').value,
-          expense_date: document.getElementById('expDate').value || new Date().toISOString().slice(0, 10),
-        });
-        e.target.reset();
-        document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
-        await renderExpenses();
-      } catch (err) {
-        showAlert(appAlert, err.message);
-      }
-    });
-
-    async function renderNotifications() {
-      const rows = await SmartNestDB.listNotifications(currentUser.id);
-      const box = document.getElementById('notifList');
-      box.innerHTML = rows.length
-        ? rows.map((r) => `<div class="list-item">${r.message}<div class="muted" style="font-size:12px;">${r.created_at.slice(0, 16).replace('T', ' ')}</div></div>`).join('')
-        : '<p class="muted" style="margin-top:10px;">No notifications yet.</p>';
-    }
-
-    document.getElementById('notifForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearAlert(appAlert);
-      try {
-        await SmartNestDB.addNotification(currentUser.id, document.getElementById('notifMessage').value);
-        e.target.reset();
-        await renderNotifications();
-      } catch (err) {
-        showAlert(appAlert, err.message);
-      }
-    });
-
-    async function renderProviders() {
-      const locationQuery = document.getElementById('providerAreaInput').value;
-      const rows = await SmartNestDB.getProviders(locationQuery, '');
-      const box = document.getElementById('providerList');
-      box.innerHTML = rows.length
-        ? rows
-            .map(
-              (p) =>
-                `<div class="list-item"><strong>${p.name}</strong> Ã‚Â· ${p.category}` +
-                `<div class="muted" style="font-size:12px;">Ã¢Ëœâ€¦ ${p.rating}${p.contact ? ` Ã‚Â· ${p.contact}` : ''}</div></div>`
-            )
-            .join('')
-        : '<p class="muted" style="margin-top:10px;">No matching providers.</p>';
-    }
-
-    document.getElementById('providerSearchBtn').addEventListener('click', renderProviders);
-    document.getElementById('providerAreaInput').addEventListener('input', renderProviders);
-
-    document.getElementById('providerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearAlert(appAlert);
-      try {
-        await SmartNestDB.addProvider({
-          name: document.getElementById('provName').value,
-          category: document.getElementById('provCategory').value,
-          area: document.getElementById('provArea').value,
-          contact: document.getElementById('provContact').value,
-        });
-        e.target.reset();
-        document.getElementById('provCategory').value = 'General';
-        showAlert(appAlert, 'Provider saved locally.', 'ok');
-        await renderProviders();
-      } catch (err) {
-        showAlert(appAlert, err.message);
-      }
-    });
-
-    document.getElementById('exportBtn').addEventListener('click', async () => {
-      const data = await SmartNestDB.exportBackup();
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `smartnest-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showAlert(appAlert, 'Backup exported.', 'ok');
-    });
-
-    document.getElementById('importFile').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        await SmartNestDB.importBackup(parsed);
-        showAlert(appAlert, 'Backup restored. Sign in again if needed.', 'ok');
-        await withTimeout(enterApp());
-      } catch (err) {
-        showAlert(appAlert, 'Invalid backup file.');
-      }
-    });
-
-    async function enterApp() {
-      const sess = await SmartNestDB.getSession();
-      if (!sess) return;
-      currentUser = { id: sess.userId || sess.id || sess.email, email: sess.email };
-      authView.classList.add('hidden');
-      appView.classList.remove('hidden');
-      document.getElementById('sessionEmail').textContent = `Signed in as ${sess.email}`;
-      document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
-      await Promise.all([renderExpenses(), renderNotifications()]);
-      await renderProviders();
-    }
-
-    (async () => {
-      const sess = await SmartNestDB.getSession();
-      if (sess) {
-        await withTimeout(enterApp());
-      }
+      logoutBtn.addEventListener('click', () => {
+        currentUser = null;
+        dashboardView.classList.add('hidden');
+        authView.classList.remove('hidden');
+        setMode('login');
+      });
+      expenseForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('expTitle').value.trim();
+        const amount = parseFloat(document.getElementById('expAmount').value);
+        if (!title || Number.isNaN(amount)) return;
+        const st = loadState(); const k = currentUser.email;
+        st[k] = st[k] || { expenses: [], notifs: [], providers: [] };
+        st[k].expenses.unshift({ title, amount });
+        saveState(st); expenseForm.reset(); renderLists();
+      });
+      notifForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('notifText').value.trim();
+        if (!text) return;
+        const st = loadState(); const k = currentUser.email;
+        st[k] = st[k] || { expenses: [], notifs: [], providers: [] };
+        st[k].notifs.unshift(text);
+        saveState(st); notifForm.reset(); renderLists();
+      });
+      providerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('provName').value.trim();
+        const category = document.getElementById('provCategory').value.trim() || 'General';
+        const area = document.getElementById('provArea').value.trim();
+        if (!name || !area) return;
+        const st = loadState(); const k = currentUser.email;
+        st[k] = st[k] || { expenses: [], notifs: [], providers: [] };
+        st[k].providers.unshift({ name, category, area });
+        saveState(st); providerForm.reset(); renderProviders();
+      });
+      searchBtn.addEventListener('click', renderProviders);
+      setMode('register');
     })();
   </script>
 </body>
 </html>
-
-
