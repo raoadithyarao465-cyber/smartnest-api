@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -97,7 +97,7 @@
     <!-- AUTH VIEW -->
     <div id="authView" class="card">
       <h1 id="authTitle">Create account</h1>
-      <p class="muted">Offline SmartNest — stored locally on this device.</p>
+      <p class="muted">Offline SmartNest â€” stored locally on this device.</p>
 
       <div class="tabs">
         <button type="button" id="tabLogin" class="tab">Sign In</button>
@@ -200,18 +200,7 @@
   </div>
 
   <script src="./storage.js"></script>
-  <script>
-    let mode = 'register';
-    let currentUser = null;
-window.addEventListener('unhandledrejection', (ev) => {
-  if (authAlert) showAlert(authAlert, (ev.reason && ev.reason.message) || String(ev.reason || 'Promise error'), 'error');
-});
-document.getElementById('authSubmitBtn').addEventListener('click', () => {
-  if (authAlert && !authAlert.textContent) {
-    showAlert(authAlert, 'Submit triggered...', 'ok');
-  }
-});
-
+<script>
     const authView = document.getElementById('authView');
     const appView = document.getElementById('appView');
     const authAlert = document.getElementById('authAlert');
@@ -305,7 +294,7 @@ document.getElementById('authSubmitBtn').addEventListener('click', () => {
       const rows = await SmartNestDB.listExpenses(currentUser.id);
       const box = document.getElementById('expenseList');
       box.innerHTML = rows.length
-        ? rows.map((r) => `<div class="list-item"><strong>${r.title}</strong> — â‚¹${Number(r.amount).toFixed(2)}<div class="muted" style="font-size:12px;">${r.category} Â· ${r.expense_date}</div></div>`).join('')
+        ? rows.map((r) => `<div class="list-item"><strong>${r.title}</strong> â€” Ã¢â€šÂ¹${Number(r.amount).toFixed(2)}<div class="muted" style="font-size:12px;">${r.category} Ã‚Â· ${r.expense_date}</div></div>`).join('')
         : '<p class="muted" style="margin-top:10px;">No expenses yet.</p>';
     }
 
@@ -355,8 +344,8 @@ document.getElementById('authSubmitBtn').addEventListener('click', () => {
         ? rows
             .map(
               (p) =>
-                `<div class="list-item"><strong>${p.name}</strong> Â· ${p.category}` +
-                `<div class="muted" style="font-size:12px;">â˜… ${p.rating}${p.contact ? ` Â· ${p.contact}` : ''}</div></div>`
+                `<div class="list-item"><strong>${p.name}</strong> Ã‚Â· ${p.category}` +
+                `<div class="muted" style="font-size:12px;">Ã¢Ëœâ€¦ ${p.rating}${p.contact ? ` Ã‚Â· ${p.contact}` : ''}</div></div>`
             )
             .join('')
         : '<p class="muted" style="margin-top:10px;">No matching providers.</p>';
