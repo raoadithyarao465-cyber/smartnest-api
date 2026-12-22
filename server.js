@@ -1,119 +1,39 @@
 const express = require('express');
-const mysql = require('mysql2/promise');
-const bcrypt = require('bcryptjs');
-const session = require('express-session');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const isProd = process.env.NODE_ENV === 'production';
 
-app.set('trust proxy', 1);
+// Middleware
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.urlencoded({ extended: true }));
 
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'change-this-secret-key',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: isProd
-    }
-  })
-);
-
-let db;
-
-async function initDb() {
-  const sslConfig =
-    process.env.DB_SSL === 'true'
-      ? { ssl: { rejectUnauthorized: true } }
-      : {};
-
-  db = await mysql.createPool({
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'smartnest_db',
-    waitForConnections: true,
-    connectionLimit: 10,
-    ...sslConfig
-  });
-}
-
-function requireAuth(req, res, next) {
-  if (!req.session.userId) {
-    return res.status(401).json({ error: 'Unauthorized. Please sign in.' });
-  }
+// Optional CORS for browser clients if hosted separately
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
-}
-
-app.post('/api/auth/register', async (req, res) => {
-  const email = (req.body.email || '').trim().toLowerCase();
-  const password = req.body.password || '';
-
-  if (!email || password.length < 6) {
-    return res.status(400).json({ error: 'Email and password (min 6 chars) required.' });
-  }
-
-  try {
-    const hash = await bcrypt.hash(password, 12);
-    const [result] = await db.execute(
-      'INSERT INTO users (email, password_hash, is_active) VALUES (?, ?, 1)',
-      [email, hash]
-    );
-    return res.status(201).json({ ok: true, userId: result.insertId, email });
-  } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({ error: 'Email is already registered.' });
-    }
-    return res.status(500).json({ error: 'Database error.' });
-  }
 });
 
-app.post('/api/auth/login', async (req, res) => {
-  const email = (req.body.email || '').trim().toLowerCase();
-  const password = req.body.password || '';
-
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required.' });
-  }
-
-  const [rows] = await db.execute(
-    'SELECT id, email, password_hash, is_active FROM users WHERE email = ? LIMIT 1',
-    [email]
-  );
-
-  if (rows.length === 0 || rows[0].is_active !== 1) {
-    return res.status(401).json({ error: 'Member not registered. Please register first.' });
-  }
-
-  const match = await bcrypt.compare(password, rows[0].password_hash);
-  if (!match) {
-    return res.status(401).json({ error: 'Wrong password.' });
-  }
-
-  req.session.userId = rows[0].id;
-  req.session.email = rows[0].email;
-  return res.json({ ok: true, email: rows[0].email });
+// TODO: Keep or paste your existing /api/... routes here (e.g., auth, expenses, notifications, providers)
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, service: 'smartnest-api' });
 });
 
-app.post('/api/auth/logout', (req, res) => {
-  req.session.destroy(() => res.json({ ok: true }));
+// Static web app from C:\xampp\smartnest-api\public-web
+const webDir = path.join(__dirname, 'public-web');
+app.use('/app', express.static(webDir, { extensions: ['html'] }));
+app.get(/^\/app(\/.*)?$/, (req, res) => {
+  res.sendFile(path.join(webDir, 'index.html'));
 });
 
-app.get('/api/me', requireAuth, (req, res) => {
-  res.json({ ok: true, userId: req.session.userId, email: req.session.email });
+// Optional: redirect root "/" to "/app"
+app.get('/', (req, res) => {
+  res.redirect('/app');
 });
 
-initDb()
-  .then(() => {
-    app.listen(PORT, () => console.log(`SmartNest API running on port ${PORT}`));
-  })
-  .catch((err) => {
-    console.error('Database startup error:', err.message);
-    process.exit(1);
-  });
+app.listen(PORT, () => {
+  console.log(`SmartNest server running on port ${PORT}`);
+});
