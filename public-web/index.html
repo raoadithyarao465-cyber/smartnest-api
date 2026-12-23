@@ -18,6 +18,9 @@
     .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--panel-2); padding:6px; border-radius:12px; margin-bottom:18px; border:1px solid var(--border); }
     .tab { border:0; background:transparent; color:var(--muted); padding:10px; border-radius:8px; font-weight:600; cursor:pointer; }
     .tab.active { background:var(--panel); color:var(--accent); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    .nav-btn { background:var(--panel); color:var(--muted); border:1px solid var(--border); padding:10px 14px; border-radius:10px; font-weight:600; cursor:pointer; }
+    .nav-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
     .stack { display:grid; gap:12px; }
     .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
     .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
@@ -33,12 +36,15 @@
     .alert { display:none; padding:12px 14px; border-radius:10px; margin-bottom:14px; font-size:.92rem; }
     .alert.error { display:block; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
     .alert.ok { display:block; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
     .pill { display:inline-block; padding:6px 12px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); font-size:.88rem; }
-    .sections { display:grid; gap:18px; }
     .list { display:grid; gap:8px; margin-top:12px; }
     .list-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--border); }
     .muted { color:var(--muted); font-size:.9rem; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    @media (max-width:680px) { .stats { grid-template-columns:1fr; } }
+    .stat-box { background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .stat-num { font-size:1.4rem; font-weight:700; margin-top:4px; }
   </style>
 </head>
 <body>
@@ -67,47 +73,75 @@
         <button type="button" id="logoutBtn" class="btn-ghost btn-small">Sign Out</button>
       </div>
 
-      <div class="sections">
-        <div class="card">
-          <h2>Expenses</h2>
-          <form id="expenseForm" class="grid-3">
-            <input id="expTitle" placeholder="Title (e.g., Groceries)" required />
-            <input id="expAmount" type="number" step="0.01" placeholder="Amount" required />
-            <button type="submit" class="btn-primary">Add Expense</button>
-          </form>
-          <div id="expenseList" class="list"></div>
-        </div>
+      <nav class="nav" aria-label="Sections">
+        <button type="button" class="nav-btn active" data-page="overview">Overview</button>
+        <button type="button" class="nav-btn" data-page="expenses">Expenses</button>
+        <button type="button" class="nav-btn" data-page="reminders">Reminders</button>
+        <button type="button" class="nav-btn" data-page="providers">Providers</button>
+      </nav>
 
-        <div class="card">
-          <h2>Notifications &amp; Reminders</h2>
-          <form id="notifForm" class="row">
-            <input id="notifText" placeholder="Reminder note..." required />
-            <button type="submit" class="btn-accent btn-small">Add</button>
-          </form>
-          <div id="notifList" class="list"></div>
-        </div>
-
-        <div class="card">
-          <h2>Find Local Providers</h2>
-          <div class="grid-3" style="margin-bottom:12px;">
-            <input id="searchCategory" placeholder="Category (e.g., carpenter)" value="carpenter" />
-            <input id="searchArea" placeholder="Area (e.g., Ujire)" value="Ujire" />
-            <button type="button" id="searchBtn" class="btn-ghost">Search</button>
+      <!-- PAGE 1: OVERVIEW -->
+      <section id="page-overview" class="card page">
+        <h2>Overview</h2>
+        <p class="sub">Pick a dedicated page above to add entries or search nearby services.</p>
+        <div class="stats">
+          <div class="stat-box">
+            <div class="muted">Total Expenses</div>
+            <div id="statExpenseTotal" class="stat-num">₹0.00</div>
           </div>
-          <div class="row" style="margin-bottom:10px;">
-            <button type="button" id="locBtn" class="btn-accent btn-small">Use My Location</button>
-            <span id="locStatus" class="muted">Location not requested yet.</span>
+          <div class="stat-box">
+            <div class="muted">Active Reminders</div>
+            <div id="statReminderCount" class="stat-num">0</div>
           </div>
-          <div id="providerResults" class="list"></div>
-
-          <form id="providerForm" class="grid-3" style="margin-top:16px;">
-            <input id="provName" placeholder="Provider name" required />
-            <input id="provCategory" placeholder="Category (e.g., Plumber)" value="General" />
-            <input id="provArea" placeholder="Area (e.g., Ujire)" value="Ujire" required />
-            <button type="submit" class="btn-accent btn-small" style="grid-column:1 / -1;">Save Provider Locally</button>
-          </form>
+          <div class="stat-box">
+            <div class="muted">Saved Providers</div>
+            <div id="statProviderCount" class="stat-num">0</div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <!-- PAGE 2: EXPENSES -->
+      <section id="page-expenses" class="card page hidden">
+        <h2>Expenses</h2>
+        <form id="expenseForm" class="grid-3">
+          <input id="expTitle" placeholder="Title (e.g., Groceries)" required />
+          <input id="expAmount" type="number" step="0.01" placeholder="Amount" required />
+          <button type="submit" class="btn-primary">Add Expense</button>
+        </form>
+        <div id="expenseList" class="list"></div>
+      </section>
+
+      <!-- PAGE 3: REMINDERS -->
+      <section id="page-reminders" class="card page hidden">
+        <h2>Notifications &amp; Reminders</h2>
+        <form id="notifForm" class="row">
+          <input id="notifText" placeholder="Reminder note..." required />
+          <button type="submit" class="btn-accent btn-small">Add</button>
+        </form>
+        <div id="notifList" class="list"></div>
+      </section>
+
+      <!-- PAGE 4: PROVIDERS -->
+      <section id="page-providers" class="card page hidden">
+        <h2>Find Local Providers</h2>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <input id="searchCategory" placeholder="Category (e.g., carpenter)" value="carpenter" />
+          <input id="searchArea" placeholder="Area (e.g., Ujire)" value="Ujire" />
+          <button type="button" id="searchBtn" class="btn-ghost">Search</button>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" id="locBtn" class="btn-accent btn-small">Use My Location</button>
+          <span id="locStatus" class="muted">Location not requested yet.</span>
+        </div>
+        <div id="providerResults" class="list"></div>
+
+        <form id="providerForm" class="grid-3" style="margin-top:16px;">
+          <input id="provName" placeholder="Provider name" required />
+          <input id="provCategory" placeholder="Category (e.g., Plumber)" value="General" />
+          <input id="provArea" placeholder="Area (e.g., Ujire)" value="Ujire" required />
+          <button type="submit" class="btn-accent btn-small" style="grid-column:1 / -1;">Save Provider Locally</button>
+        </form>
+      </section>
     </div>
   </div>
 
@@ -147,6 +181,17 @@
         { name: 'Sharath Home Services', category: 'plumber', area: 'Ujire', lat: 13.1310, lng: 75.3280 },
         { name: 'Malnad Electricals', category: 'electrician', area: 'Belthangady', lat: 13.0460, lng: 75.2910 }
       ];
+
+      function setPage(pageName) {
+        const valid = ['overview', 'expenses', 'reminders', 'providers'].includes(pageName) ? pageName : 'overview';
+        document.querySelectorAll('.page').forEach(sec => sec.classList.toggle('hidden', sec.id !== 'page-' + valid));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === valid));
+        try { location.hash = valid; } catch (_) {}
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => setPage(btn.dataset.page));
+      });
 
       function loadState() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch (_) { return {}; } }
       function saveState(s) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); } catch (_) {} }
@@ -228,6 +273,12 @@
         const st = loadState();
         const key = (currentUser && currentUser.email) || 'guest';
         const data = st[key] || { expenses: [], notifs: [], providers: [] };
+
+        const total = data.expenses.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+        document.getElementById('statExpenseTotal').textContent = '₹' + total.toFixed(2);
+        document.getElementById('statReminderCount').textContent = String(data.notifs.length);
+        document.getElementById('statProviderCount').textContent = String(data.providers.length);
+
         expenseList.innerHTML = data.expenses.length
           ? data.expenses.map(x => `<div class="list-item"><span>${esc(x.title)}</span><strong>₹${Number(x.amount).toFixed(2)}</strong></div>`).join('')
           : '<div class="muted">No expenses yet.</div>';
@@ -242,6 +293,8 @@
         userEmailPill.textContent = user.email;
         authView.classList.add('hidden');
         dashboardView.classList.remove('hidden');
+        const initialHash = (location.hash || '').replace('#', '');
+        setPage(initialHash || 'overview');
         renderLists();
       }
 
